@@ -43,6 +43,9 @@ export const insertTaskSchema = createInsertSchema(tasks).omit({
   createdAt: true,
 }).extend({
   description: z.string().nullable().optional(),
+  dueDate: z.string().datetime().optional().nullable()
+    .or(z.date().optional().nullable())
+    .transform((val) => val ? new Date(val) : null),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

@@ -31,7 +31,7 @@ export default function AddTaskForm({ groups, onSubmit, onCancel }: AddTaskFormP
       completed: false,
       groupId,
       priority,
-      dueDate: dueDate ? new Date(dueDate) : undefined,
+      dueDate: dueDate ? new Date(dueDate) : null,
     };
 
     onSubmit(task);

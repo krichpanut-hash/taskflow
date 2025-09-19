@@ -74,10 +74,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/tasks", async (req, res) => {
     try {
+      console.log("POST /api/tasks - Request body:", req.body);
       const validatedData = insertTaskSchema.parse(req.body);
+      console.log("POST /api/tasks - Validated data:", validatedData);
       const task = await storage.createTask(validatedData);
+      console.log("POST /api/tasks - Created task:", task);
       res.status(201).json(task);
     } catch (error) {
+      console.error("POST /api/tasks - Error:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ error: "Invalid task data", details: error.errors });
       } else {
