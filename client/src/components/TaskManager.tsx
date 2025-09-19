@@ -11,7 +11,14 @@ import { type Task, type InsertTask, type Group, type InsertGroup } from "@share
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function TaskManager() {
-  const [isDark, setIsDark] = useState(true);
+  // Initialize dark mode from localStorage or default to true
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("taskflow-dark-mode");
+      return saved !== null ? JSON.parse(saved) : true;
+    }
+    return true;
+  });
   const [activeTab, setActiveTab] = useState("tasks");
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
@@ -24,14 +31,23 @@ export default function TaskManager() {
     queryKey: ["/api/groups"],
   });
 
-  // Theme toggle effect
+  // Theme toggle effect with localStorage persistence
   useEffect(() => {
     if (isDark) {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.remove("dark");
     }
+    
+    // Save to localStorage
+    localStorage.setItem("taskflow-dark-mode", JSON.stringify(isDark));
   }, [isDark]);
+
+  // Toggle dark mode function
+  const toggleDarkMode = () => {
+    console.log("Toggling dark mode from", isDark, "to", !isDark);
+    setIsDark(!isDark);
+  };
 
   // Task mutations
   const createTaskMutation = useMutation({
@@ -156,7 +172,7 @@ export default function TaskManager() {
             <Button
               size="icon"
               variant="ghost"
-              onClick={() => setIsDark(!isDark)}
+              onClick={toggleDarkMode}
               className="hover-elevate rounded-full"
               data-testid="button-theme-toggle"
             >
