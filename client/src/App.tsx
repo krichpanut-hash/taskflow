@@ -11,8 +11,8 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/calendar" component={Calendar} />
+      <Route path="/" component={Calendar} />
+      <Route path="/tasks" component={Home} />
       <Route path="/add" component={AddTask} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />

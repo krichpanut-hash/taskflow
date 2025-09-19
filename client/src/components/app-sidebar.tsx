@@ -30,12 +30,12 @@ const menuItems = [
   {
     title: "Calendar",
     icon: Calendar,
-    url: "/calendar",
+    url: "/",
   },
   {
     title: "All Tasks",
     icon: CheckSquare2,
-    url: "/",
+    url: "/tasks",
   },
   {
     title: "Add Task", 
