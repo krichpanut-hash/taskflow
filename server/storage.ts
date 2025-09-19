@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Task, type InsertTask } from "@shared/schema";
+import { type User, type InsertUser, type Task, type InsertTask, type Group, type InsertGroup } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 // modify the interface with any CRUD methods
@@ -8,6 +8,13 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  // Group methods
+  getGroups(): Promise<Group[]>;
+  getGroup(id: string): Promise<Group | undefined>;
+  createGroup(group: InsertGroup): Promise<Group>;
+  updateGroup(id: string, updates: Partial<InsertGroup>): Promise<Group | undefined>;
+  deleteGroup(id: string): Promise<boolean>;
   
   // Task methods
   getTasks(): Promise<Task[]>;
@@ -19,23 +26,45 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private groups: Map<string, Group>;
   private tasks: Map<string, Task>;
 
   constructor() {
     this.users = new Map();
+    this.groups = new Map();
     this.tasks = new Map();
     
-    // Add some demo tasks
-    this.initializeDemoTasks();
+    // Initialize with demo data
+    this.initializeDemoData();
   }
 
-  private async initializeDemoTasks() {
+  private async initializeDemoData() {
+    // Create demo groups
+    const workGroup = await this.createGroup({
+      name: "การปฏิบัติงาน",
+      description: "งานที่ต้องทำในที่ทำงาน",
+      color: "blue",
+    });
+
+    const studyGroup = await this.createGroup({
+      name: "เรื่องที่ต้องเรียน",
+      description: "หัวข้อที่ต้องศึกษาและเรียนรู้",
+      color: "green",
+    });
+
+    const stockGroup = await this.createGroup({
+      name: "หุ้นที่ต้องศึกษา",
+      description: "ข้อมูลหุ้นและการลงทุนที่ต้องวิเคราะห์",
+      color: "purple",
+    });
+
+    // Create demo tasks
     const demoTasks: InsertTask[] = [
       {
         title: "Design liquid glass interface",
         description: "Create a modern glass morphism design for the task manager",
         completed: true,
-        category: "design",
+        groupId: workGroup.id,
         priority: "high",
         dueDate: new Date(),
       },
@@ -43,17 +72,25 @@ export class MemStorage implements IStorage {
         title: "Implement task filtering",
         description: "Add filters for all, active, and completed tasks",
         completed: false,
-        category: "development",
+        groupId: workGroup.id,
         priority: "medium",
-        dueDate: new Date(Date.now() + 86400000), // tomorrow
+        dueDate: new Date(Date.now() + 86400000),
       },
       {
-        title: "Add animations and transitions",
-        description: "Enhance user experience with smooth animations",
+        title: "เรียน React และ TypeScript",
+        description: "ศึกษา React hooks และ TypeScript fundamentals",
         completed: false,
-        category: "development",
-        priority: "low",
-        dueDate: new Date(Date.now() + 172800000), // day after tomorrow
+        groupId: studyGroup.id,
+        priority: "high",
+        dueDate: new Date(Date.now() + 172800000),
+      },
+      {
+        title: "วิเคราะห์หุ้น PTT",
+        description: "ศึกษาข้อมูลพื้นฐานและเทคนิคของหุ้น PTT",
+        completed: false,
+        groupId: stockGroup.id,
+        priority: "medium",
+        dueDate: new Date(Date.now() + 259200000),
       },
     ];
 
@@ -93,6 +130,7 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const task: Task = {
       ...insertTask,
+      description: insertTask.description ?? null,
       id,
       createdAt: new Date(),
     };
@@ -114,6 +152,52 @@ export class MemStorage implements IStorage {
 
   async deleteTask(id: string): Promise<boolean> {
     return this.tasks.delete(id);
+  }
+
+  // Group methods
+  async getGroups(): Promise<Group[]> {
+    return Array.from(this.groups.values()).sort((a, b) => 
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    );
+  }
+
+  async getGroup(id: string): Promise<Group | undefined> {
+    return this.groups.get(id);
+  }
+
+  async createGroup(insertGroup: InsertGroup): Promise<Group> {
+    const id = randomUUID();
+    const group: Group = {
+      ...insertGroup,
+      description: insertGroup.description ?? null,
+      id,
+      createdAt: new Date(),
+    };
+    this.groups.set(id, group);
+    return group;
+  }
+
+  async updateGroup(id: string, updates: Partial<InsertGroup>): Promise<Group | undefined> {
+    const existingGroup = this.groups.get(id);
+    if (!existingGroup) return undefined;
+    
+    const updatedGroup: Group = {
+      ...existingGroup,
+      ...updates,
+    };
+    this.groups.set(id, updatedGroup);
+    return updatedGroup;
+  }
+
+  async deleteGroup(id: string): Promise<boolean> {
+    // Also delete all tasks in this group
+    const tasksToDelete = Array.from(this.tasks.values())
+      .filter(task => task.groupId === id)
+      .map(task => task.id);
+    
+    tasksToDelete.forEach(taskId => this.tasks.delete(taskId));
+    
+    return this.groups.delete(id);
   }
 }
 
