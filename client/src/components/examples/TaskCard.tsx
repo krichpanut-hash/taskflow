@@ -1,13 +1,21 @@
 import TaskCard from '../TaskCard';
-import type { Task } from '@shared/schema';
+import type { Task, Group } from '@shared/schema';
 
 export default function TaskCardExample() {
+  const sampleGroup: Group = {
+    id: "group-1",
+    name: "การปฏิบัติงาน",
+    description: "งานที่ต้องทำในที่ทำงาน",
+    color: "blue",
+    createdAt: new Date(),
+  };
+
   const sampleTask: Task = {
     id: "1",
     title: "Design liquid glass interface",
     description: "Create a modern glass morphism design for the task manager with translucent elements and smooth animations",
     completed: false,
-    category: "design",
+    groupId: "group-1",
     priority: "high",
     dueDate: new Date(Date.now() + 86400000), // tomorrow
     createdAt: new Date(),
@@ -25,6 +33,7 @@ export default function TaskCardExample() {
     <div className="p-4 max-w-md">
       <TaskCard 
         task={sampleTask}
+        group={sampleGroup}
         onToggleComplete={handleToggleComplete}
         onDelete={handleDelete}
       />

@@ -131,6 +131,10 @@ export class MemStorage implements IStorage {
     const task: Task = {
       ...insertTask,
       description: insertTask.description ?? null,
+      completed: insertTask.completed ?? false,
+      priority: insertTask.priority ?? "medium",
+      dueDate: insertTask.dueDate ?? null,
+      groupId: insertTask.groupId ?? null,
       id,
       createdAt: new Date(),
     };
@@ -170,6 +174,7 @@ export class MemStorage implements IStorage {
     const group: Group = {
       ...insertGroup,
       description: insertGroup.description ?? null,
+      color: insertGroup.color ?? "blue",
       id,
       createdAt: new Date(),
     };

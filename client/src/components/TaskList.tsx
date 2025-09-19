@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import TaskCard from "./TaskCard";
 import AddTaskForm from "./AddTaskForm";
-import { type Task, type InsertTask } from "@shared/schema";
+import { type Task, type InsertTask, type Group } from "@shared/schema";
 
 interface TaskListProps {
   tasks: Task[];
+  groups: Group[];
   onToggleComplete: (id: string) => void;
   onDelete: (id: string) => void;
   onAddTask: (task: InsertTask) => void;
@@ -16,7 +17,7 @@ interface TaskListProps {
 
 type FilterType = "all" | "active" | "completed";
 
-export default function TaskList({ tasks, onToggleComplete, onDelete, onAddTask }: TaskListProps) {
+export default function TaskList({ tasks, groups, onToggleComplete, onDelete, onAddTask }: TaskListProps) {
   const [filter, setFilter] = useState<FilterType>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
@@ -71,6 +72,7 @@ export default function TaskList({ tasks, onToggleComplete, onDelete, onAddTask 
       {/* Add Task Form */}
       {showAddForm && (
         <AddTaskForm 
+          groups={groups}
           onSubmit={handleAddTask}
           onCancel={() => setShowAddForm(false)}
         />
@@ -146,14 +148,18 @@ export default function TaskList({ tasks, onToggleComplete, onDelete, onAddTask 
             </div>
           </div>
         ) : (
-          filteredTasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onToggleComplete={onToggleComplete}
-              onDelete={onDelete}
-            />
-          ))
+          filteredTasks.map((task) => {
+            const taskGroup = groups?.find(g => g.id === task.groupId);
+            return (
+              <TaskCard
+                key={task.id}
+                task={task}
+                group={taskGroup}
+                onToggleComplete={onToggleComplete}
+                onDelete={onDelete}
+              />
+            );
+          })
         )}
       </div>
     </div>

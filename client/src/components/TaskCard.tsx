@@ -1,12 +1,13 @@
-import { CheckCircle2, Circle, Clock, Flag, Trash2 } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Flag, Trash2, Folder } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { type Task } from "@shared/schema";
+import { type Task, type Group } from "@shared/schema";
 import { cn } from "@/lib/utils";
 
 interface TaskCardProps {
   task: Task;
+  group?: Group;
   onToggleComplete: (id: string) => void;
   onDelete: (id: string) => void;
 }
@@ -17,14 +18,16 @@ const priorityColors = {
   low: "bg-green-500/20 text-green-400 border-green-500/30",
 };
 
-const categoryColors = {
-  design: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-  development: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  general: "bg-gray-500/20 text-gray-400 border-gray-500/30",
-  marketing: "bg-pink-500/20 text-pink-400 border-pink-500/30",
+const groupColors = {
+  blue: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+  green: "bg-green-500/20 text-green-400 border-green-500/30",
+  purple: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+  red: "bg-red-500/20 text-red-400 border-red-500/30",
+  yellow: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+  gray: "bg-gray-500/20 text-gray-400 border-gray-500/30",
 };
 
-export default function TaskCard({ task, onToggleComplete, onDelete }: TaskCardProps) {
+export default function TaskCard({ task, group, onToggleComplete, onDelete }: TaskCardProps) {
   const dueDate = task.dueDate ? new Date(task.dueDate) : null;
   const isOverdue = dueDate && dueDate < new Date() && !task.completed;
   
@@ -94,12 +97,15 @@ export default function TaskCard({ task, onToggleComplete, onDelete }: TaskCardP
               <Flag className="h-3 w-3 mr-1" />
               {task.priority}
             </Badge>
-            <Badge 
-              className={cn("text-xs", categoryColors[task.category as keyof typeof categoryColors])}
-              data-testid={`badge-category-${task.id}`}
-            >
-              {task.category}
-            </Badge>
+            {group && (
+              <Badge 
+                className={cn("text-xs", groupColors[group.color as keyof typeof groupColors])}
+                data-testid={`badge-group-${task.id}`}
+              >
+                <Folder className="h-3 w-3 mr-1" />
+                {group.name}
+              </Badge>
+            )}
           </div>
           
           {dueDate && (

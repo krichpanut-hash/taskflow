@@ -4,21 +4,46 @@ import { AppSidebar } from "./app-sidebar";
 import TaskList from "./TaskList";
 import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-react";
-import { type Task, type InsertTask } from "@shared/schema";
+import { type Task, type InsertTask, type Group } from "@shared/schema";
 
 export default function TaskManager() {
   const [isDark, setIsDark] = useState(true);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [groups, setGroups] = useState<Group[]>([]);
 
-  // TODO: remove mock functionality - initialize with demo tasks
+  // TODO: remove mock functionality - initialize with demo data
   useEffect(() => {
+    const demoGroups: Group[] = [
+      {
+        id: "group-1",
+        name: "การปฏิบัติงาน",
+        description: "งานที่ต้องทำในที่ทำงาน",
+        color: "blue",
+        createdAt: new Date(),
+      },
+      {
+        id: "group-2",
+        name: "เรื่องที่ต้องเรียน",
+        description: "หัวข้อที่ต้องศึกษาและเรียนรู้",
+        color: "green",
+        createdAt: new Date(),
+      },
+      {
+        id: "group-3",
+        name: "หุ้นที่ต้องศึกษา",
+        description: "ข้อมูลหุ้นและการลงทุนที่ต้องวิเคราะห์",
+        color: "purple",
+        createdAt: new Date(),
+      },
+    ];
+
     const demoTasks: Task[] = [
       {
         id: "1",
         title: "Design liquid glass interface",
         description: "Create a modern glass morphism design for the task manager with translucent elements and smooth animations",
         completed: true,
-        category: "design",
+        groupId: "group-1",
         priority: "high",
         dueDate: new Date(),
         createdAt: new Date(),
@@ -28,32 +53,34 @@ export default function TaskManager() {
         title: "Implement task filtering",
         description: "Add filters for all, active, and completed tasks with smooth transitions",
         completed: false,
-        category: "development",
+        groupId: "group-1",
         priority: "medium",
-        dueDate: new Date(Date.now() + 86400000), // tomorrow
+        dueDate: new Date(Date.now() + 86400000),
         createdAt: new Date(Date.now() - 3600000),
       },
       {
         id: "3",
-        title: "Add animations and transitions",
-        description: "Enhance user experience with smooth animations and micro-interactions",
+        title: "เรียน React และ TypeScript",
+        description: "ศึกษา React hooks และ TypeScript fundamentals",
         completed: false,
-        category: "development",
-        priority: "low",
-        dueDate: new Date(Date.now() + 172800000), // day after tomorrow
+        groupId: "group-2",
+        priority: "high",
+        dueDate: new Date(Date.now() + 172800000),
         createdAt: new Date(Date.now() - 7200000),
       },
       {
         id: "4",
-        title: "Create marketing materials",
-        description: "Design promotional content showcasing the liquid glass theme",
+        title: "วิเคราะห์หุ้น PTT",
+        description: "ศึกษาข้อมูลพื้นฐานและเทคนิคของหุ้น PTT",
         completed: false,
-        category: "marketing",
+        groupId: "group-3",
         priority: "medium",
-        dueDate: new Date(Date.now() + 259200000), // 3 days
+        dueDate: new Date(Date.now() + 259200000),
         createdAt: new Date(Date.now() - 10800000),
       },
     ];
+
+    setGroups(demoGroups);
     setTasks(demoTasks);
   }, []);
 
@@ -81,6 +108,11 @@ export default function TaskManager() {
   const handleAddTask = (newTask: InsertTask) => {
     const task: Task = {
       ...newTask,
+      description: newTask.description ?? null,
+      completed: newTask.completed ?? false,
+      priority: newTask.priority ?? "medium",
+      dueDate: newTask.dueDate ?? null,
+      groupId: newTask.groupId ?? null,
       id: Date.now().toString(), // TODO: use proper ID generation
       createdAt: new Date(),
     };
@@ -134,6 +166,7 @@ export default function TaskManager() {
           <main className="flex-1 overflow-auto p-6">
             <TaskList
               tasks={tasks}
+              groups={groups}
               onToggleComplete={handleToggleComplete}
               onDelete={handleDeleteTask}
               onAddTask={handleAddTask}

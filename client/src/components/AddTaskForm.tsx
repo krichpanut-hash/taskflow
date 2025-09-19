@@ -6,17 +6,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { type InsertTask } from "@shared/schema";
+import { type InsertTask, type Group } from "@shared/schema";
 
 interface AddTaskFormProps {
+  groups: Group[];
   onSubmit: (task: InsertTask) => void;
   onCancel?: () => void;
 }
 
-export default function AddTaskForm({ onSubmit, onCancel }: AddTaskFormProps) {
+export default function AddTaskForm({ groups, onSubmit, onCancel }: AddTaskFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("general");
+  const [groupId, setGroupId] = useState(groups[0]?.id || "");
   const [priority, setPriority] = useState("medium");
   const [dueDate, setDueDate] = useState("");
 
@@ -26,9 +27,9 @@ export default function AddTaskForm({ onSubmit, onCancel }: AddTaskFormProps) {
 
     const task: InsertTask = {
       title: title.trim(),
-      description: description.trim() || undefined,
+      description: description.trim() || null,
       completed: false,
-      category,
+      groupId,
       priority,
       dueDate: dueDate ? new Date(dueDate) : undefined,
     };
@@ -38,7 +39,7 @@ export default function AddTaskForm({ onSubmit, onCancel }: AddTaskFormProps) {
     // Reset form
     setTitle("");
     setDescription("");
-    setCategory("general");
+    setGroupId(groups[0]?.id || "");
     setPriority("medium");
     setDueDate("");
   };
@@ -86,18 +87,19 @@ export default function AddTaskForm({ onSubmit, onCancel }: AddTaskFormProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="category" className="text-sm font-medium text-foreground">
-                Category
+              <Label htmlFor="group" className="text-sm font-medium text-foreground">
+                Group
               </Label>
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="glass border-border/50" data-testid="select-category">
-                  <SelectValue />
+              <Select value={groupId} onValueChange={setGroupId}>
+                <SelectTrigger className="glass border-border/50" data-testid="select-group">
+                  <SelectValue placeholder="Select a group" />
                 </SelectTrigger>
                 <SelectContent className="glass-card">
-                  <SelectItem value="general">General</SelectItem>
-                  <SelectItem value="design">Design</SelectItem>
-                  <SelectItem value="development">Development</SelectItem>
-                  <SelectItem value="marketing">Marketing</SelectItem>
+                  {groups.map((group) => (
+                    <SelectItem key={group.id} value={group.id}>
+                      {group.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
