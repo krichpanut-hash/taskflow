@@ -28,6 +28,11 @@ interface AppSidebarProps {
 
 const menuItems = [
   {
+    title: "Calendar",
+    icon: Calendar,
+    url: "/calendar",
+  },
+  {
     title: "All Tasks",
     icon: CheckSquare2,
     url: "/",
@@ -41,11 +46,6 @@ const menuItems = [
     title: "Analytics",
     icon: BarChart3,
     url: "/analytics",
-  },
-  {
-    title: "Calendar",
-    icon: Calendar,
-    url: "/calendar",
   },
   {
     title: "Settings",
