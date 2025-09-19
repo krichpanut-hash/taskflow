@@ -103,56 +103,6 @@ export function AppSidebar({ taskCounts, groups = [], groupTaskCounts = {}, sele
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {taskCounts && (
-          <SidebarGroup className="mt-6">
-            <SidebarGroupLabel className="text-muted-foreground text-xs font-medium mb-2">
-              Overview
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <div className="space-y-3 px-3">
-                <div className="glass rounded-xl p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Total Tasks</span>
-                    <Badge 
-                      variant="secondary" 
-                      className="bg-primary/20 text-primary"
-                      data-testid="badge-total-tasks"
-                    >
-                      {taskCounts.total}
-                    </Badge>
-                  </div>
-                </div>
-                
-                <div className="glass rounded-xl p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Active</span>
-                    <Badge 
-                      variant="secondary" 
-                      className="bg-yellow-500/20 text-yellow-400"
-                      data-testid="badge-active-tasks"
-                    >
-                      {taskCounts.active}
-                    </Badge>
-                  </div>
-                </div>
-                
-                <div className="glass rounded-xl p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Completed</span>
-                    <Badge 
-                      variant="secondary" 
-                      className="bg-green-500/20 text-green-400"
-                      data-testid="badge-completed-tasks"
-                    >
-                      {taskCounts.completed}
-                    </Badge>
-                  </div>
-                </div>
-              </div>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
         {/* To-do Section */}
         <SidebarGroup className="mt-6">
           <SidebarGroupLabel className="text-muted-foreground text-xs font-medium mb-2">
@@ -219,6 +169,56 @@ export function AppSidebar({ taskCounts, groups = [], groupTaskCounts = {}, sele
             )}
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {taskCounts && (
+          <SidebarGroup className="mt-6">
+            <SidebarGroupLabel className="text-muted-foreground text-xs font-medium mb-2">
+              Overview
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <div className="space-y-3 px-3">
+                <div className="glass rounded-xl p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Total Tasks</span>
+                    <Badge 
+                      variant="secondary" 
+                      className="bg-primary/20 text-primary"
+                      data-testid="badge-total-tasks"
+                    >
+                      {taskCounts.total}
+                    </Badge>
+                  </div>
+                </div>
+                
+                <div className="glass rounded-xl p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Active</span>
+                    <Badge 
+                      variant="secondary" 
+                      className="bg-yellow-500/20 text-yellow-400"
+                      data-testid="badge-active-tasks"
+                    >
+                      {taskCounts.active}
+                    </Badge>
+                  </div>
+                </div>
+                
+                <div className="glass rounded-xl p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Completed</span>
+                    <Badge 
+                      variant="secondary" 
+                      className="bg-green-500/20 text-green-400"
+                      data-testid="badge-completed-tasks"
+                    >
+                      {taskCounts.completed}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
     </Sidebar>
   );
