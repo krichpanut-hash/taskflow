@@ -193,7 +193,6 @@ export default function TaskManager() {
                   <TaskList
                     tasks={filteredTasks}
                     groups={groups}
-                    selectedGroupId={selectedGroupId}
                     onToggleComplete={handleToggleComplete}
                     onDelete={handleDeleteTask}
                     onAddTask={handleAddTask}

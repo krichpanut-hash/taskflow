@@ -153,67 +153,72 @@ export function AppSidebar({ taskCounts, groups = [], groupTaskCounts = {}, sele
           </SidebarGroup>
         )}
 
-        {/* Groups Section */}
-        {groups.length > 0 && (
-          <SidebarGroup className="mt-6">
-            <SidebarGroupLabel className="text-muted-foreground text-xs font-medium mb-2">
-              กลุ่มงาน
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton 
-                    className={cn("hover-elevate rounded-xl", selectedGroupId === null && "bg-accent/50")}
-                    onClick={() => onGroupSelect?.(null)}
-                    data-testid="link-all-groups"
-                  >
-                    <div className="flex items-center gap-3 w-full">
-                      <Folder className="w-4 h-4" />
-                      <span className="font-medium flex-1 truncate text-left">
-                        งานทั้งหมด
-                      </span>
-                      <Badge 
-                        variant="secondary" 
-                        className="bg-primary/20 text-primary text-xs"
-                        data-testid="badge-all-tasks"
-                      >
-                        {taskCounts?.total || 0}
-                      </Badge>
-                    </div>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                {groups.map((group) => {
-                  const colorOption = colorOptions.find(c => c.value === group.color);
-                  const isSelected = selectedGroupId === group.id;
-                  
-                  return (
-                    <SidebarMenuItem key={group.id}>
-                      <SidebarMenuButton 
-                        className={cn("hover-elevate rounded-xl group", isSelected && "bg-accent/50")}
-                        onClick={() => onGroupSelect?.(group.id)}
-                        data-testid={`link-group-${group.id}`}
-                      >
-                        <div className="flex items-center gap-3 w-full">
-                          <div className={cn("w-3 h-3 rounded-full", colorOption?.className)} />
-                          <span className="font-medium flex-1 truncate text-left">
-                            {group.name}
-                          </span>
-                          <Badge 
-                            variant="secondary" 
-                            className={cn("text-xs", colorOption?.className)}
-                            data-testid={`badge-group-tasks-${group.id}`}
-                          >
-                            {groupTaskCounts[group.id] || 0}
-                          </Badge>
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
+        {/* To-do Section */}
+        <SidebarGroup className="mt-6">
+          <SidebarGroupLabel className="text-muted-foreground text-xs font-medium mb-2">
+            To-do
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            {groups.length > 0 && (
+              <div>
+                <div className="text-muted-foreground text-xs font-medium mb-2 px-3">
+                  กลุ่มงาน
+                </div>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      className={cn("hover-elevate rounded-xl", selectedGroupId === null && "bg-accent/50")}
+                      onClick={() => onGroupSelect?.(null)}
+                      data-testid="link-all-groups"
+                    >
+                      <div className="flex items-center gap-3 w-full">
+                        <Folder className="w-4 h-4" />
+                        <span className="font-medium flex-1 truncate text-left">
+                          งานทั้งหมด
+                        </span>
+                        <Badge 
+                          variant="secondary" 
+                          className="bg-primary/20 text-primary text-xs"
+                          data-testid="badge-all-tasks"
+                        >
+                          {taskCounts?.total || 0}
+                        </Badge>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  {groups.map((group) => {
+                    const colorOption = colorOptions.find(c => c.value === group.color);
+                    const isSelected = selectedGroupId === group.id;
+                    
+                    return (
+                      <SidebarMenuItem key={group.id}>
+                        <SidebarMenuButton 
+                          className={cn("hover-elevate rounded-xl group", isSelected && "bg-accent/50")}
+                          onClick={() => onGroupSelect?.(group.id)}
+                          data-testid={`link-group-${group.id}`}
+                        >
+                          <div className="flex items-center gap-3 w-full">
+                            <div className={cn("w-3 h-3 rounded-full", colorOption?.className)} />
+                            <span className="font-medium flex-1 truncate text-left">
+                              {group.name}
+                            </span>
+                            <Badge 
+                              variant="secondary" 
+                              className={cn("text-xs", colorOption?.className)}
+                              data-testid={`badge-group-tasks-${group.id}`}
+                            >
+                              {groupTaskCounts[group.id] || 0}
+                            </Badge>
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </div>
+            )}
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
     </Sidebar>
   );
