@@ -1,88 +1,28 @@
 import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./app-sidebar";
 import TaskList from "./TaskList";
+import GroupManager from "./GroupManager";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun } from "lucide-react";
-import { type Task, type InsertTask, type Group } from "@shared/schema";
+import { Moon, Sun, Settings, FolderOpen } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { type Task, type InsertTask, type Group, type InsertGroup } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function TaskManager() {
   const [isDark, setIsDark] = useState(true);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
+  const [activeTab, setActiveTab] = useState("tasks");
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
 
-  // TODO: remove mock functionality - initialize with demo data
-  useEffect(() => {
-    const demoGroups: Group[] = [
-      {
-        id: "group-1",
-        name: "การปฏิบัติงาน",
-        description: "งานที่ต้องทำในที่ทำงาน",
-        color: "blue",
-        createdAt: new Date(),
-      },
-      {
-        id: "group-2",
-        name: "เรื่องที่ต้องเรียน",
-        description: "หัวข้อที่ต้องศึกษาและเรียนรู้",
-        color: "green",
-        createdAt: new Date(),
-      },
-      {
-        id: "group-3",
-        name: "หุ้นที่ต้องศึกษา",
-        description: "ข้อมูลหุ้นและการลงทุนที่ต้องวิเคราะห์",
-        color: "purple",
-        createdAt: new Date(),
-      },
-    ];
+  // Fetch data with react-query
+  const { data: tasks = [], isLoading: tasksLoading } = useQuery<Task[]>({
+    queryKey: ["/api/tasks"],
+  });
 
-    const demoTasks: Task[] = [
-      {
-        id: "1",
-        title: "Design liquid glass interface",
-        description: "Create a modern glass morphism design for the task manager with translucent elements and smooth animations",
-        completed: true,
-        groupId: "group-1",
-        priority: "high",
-        dueDate: new Date(),
-        createdAt: new Date(),
-      },
-      {
-        id: "2",
-        title: "Implement task filtering",
-        description: "Add filters for all, active, and completed tasks with smooth transitions",
-        completed: false,
-        groupId: "group-1",
-        priority: "medium",
-        dueDate: new Date(Date.now() + 86400000),
-        createdAt: new Date(Date.now() - 3600000),
-      },
-      {
-        id: "3",
-        title: "เรียน React และ TypeScript",
-        description: "ศึกษา React hooks และ TypeScript fundamentals",
-        completed: false,
-        groupId: "group-2",
-        priority: "high",
-        dueDate: new Date(Date.now() + 172800000),
-        createdAt: new Date(Date.now() - 7200000),
-      },
-      {
-        id: "4",
-        title: "วิเคราะห์หุ้น PTT",
-        description: "ศึกษาข้อมูลพื้นฐานและเทคนิคของหุ้น PTT",
-        completed: false,
-        groupId: "group-3",
-        priority: "medium",
-        dueDate: new Date(Date.now() + 259200000),
-        createdAt: new Date(Date.now() - 10800000),
-      },
-    ];
-
-    setGroups(demoGroups);
-    setTasks(demoTasks);
-  }, []);
+  const { data: groups = [], isLoading: groupsLoading } = useQuery<Group[]>({
+    queryKey: ["/api/groups"],
+  });
 
   // Theme toggle effect
   useEffect(() => {
@@ -93,30 +33,79 @@ export default function TaskManager() {
     }
   }, [isDark]);
 
+  // Task mutations
+  const createTaskMutation = useMutation({
+    mutationFn: (data: InsertTask) => apiRequest("POST", "/api/tasks", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    },
+  });
+
+  const updateTaskMutation = useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: Partial<Task> }) =>
+      apiRequest("PATCH", `/api/tasks/${id}`, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    },
+  });
+
+  const deleteTaskMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/tasks/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    },
+  });
+
+  // Group mutations
+  const createGroupMutation = useMutation({
+    mutationFn: (data: InsertGroup) => apiRequest("POST", "/api/groups", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+    },
+  });
+
+  const updateGroupMutation = useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: Partial<InsertGroup> }) =>
+      apiRequest("PATCH", `/api/groups/${id}`, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+    },
+  });
+
+  const deleteGroupMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/groups/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    },
+  });
+
+  // Event handlers
   const handleToggleComplete = (id: string) => {
-    setTasks(prevTasks =>
-      prevTasks.map(task =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
-    );
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      updateTaskMutation.mutate({ id, updates: { completed: !task.completed } });
+    }
   };
 
   const handleDeleteTask = (id: string) => {
-    setTasks(prevTasks => prevTasks.filter(task => task.id !== id));
+    deleteTaskMutation.mutate(id);
   };
 
   const handleAddTask = (newTask: InsertTask) => {
-    const task: Task = {
-      ...newTask,
-      description: newTask.description ?? null,
-      completed: newTask.completed ?? false,
-      priority: newTask.priority ?? "medium",
-      dueDate: newTask.dueDate ?? null,
-      groupId: newTask.groupId ?? null,
-      id: Date.now().toString(), // TODO: use proper ID generation
-      createdAt: new Date(),
-    };
-    setTasks(prevTasks => [task, ...prevTasks]);
+    createTaskMutation.mutate(newTask);
+  };
+
+  const handleCreateGroup = (newGroup: InsertGroup) => {
+    createGroupMutation.mutate(newGroup);
+  };
+
+  const handleUpdateGroup = (id: string, updates: Partial<InsertGroup>) => {
+    updateGroupMutation.mutate({ id, updates });
+  };
+
+  const handleDeleteGroup = (id: string) => {
+    deleteGroupMutation.mutate(id);
   };
 
   const taskCounts = {
@@ -124,6 +113,17 @@ export default function TaskManager() {
     active: tasks.filter(t => !t.completed).length,
     completed: tasks.filter(t => t.completed).length,
   };
+
+  // Calculate per-group task counts
+  const groupTaskCounts = groups.reduce((acc, group) => {
+    acc[group.id] = tasks.filter(task => task.groupId === group.id).length;
+    return acc;
+  }, {} as Record<string, number>);
+
+  // Filter tasks based on selected group
+  const filteredTasks = selectedGroupId 
+    ? tasks.filter(task => task.groupId === selectedGroupId)
+    : tasks;
 
   const style = {
     "--sidebar-width": "20rem",
@@ -133,7 +133,13 @@ export default function TaskManager() {
   return (
     <SidebarProvider style={style as React.CSSProperties}>
       <div className="flex h-screen w-full bg-background">
-        <AppSidebar taskCounts={taskCounts} />
+        <AppSidebar 
+          taskCounts={taskCounts} 
+          groups={groups} 
+          groupTaskCounts={groupTaskCounts}
+          selectedGroupId={selectedGroupId}
+          onGroupSelect={setSelectedGroupId}
+        />
         
         <div className="flex flex-col flex-1">
           {/* Header */}
@@ -163,14 +169,50 @@ export default function TaskManager() {
           </header>
 
           {/* Main Content */}
-          <main className="flex-1 overflow-auto p-6">
-            <TaskList
-              tasks={tasks}
-              groups={groups}
-              onToggleComplete={handleToggleComplete}
-              onDelete={handleDeleteTask}
-              onAddTask={handleAddTask}
-            />
+          <main className="flex-1 overflow-auto">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full">
+              <div className="border-b border-border/50 px-6 pt-6">
+                <TabsList className="glass bg-card/50">
+                  <TabsTrigger value="tasks" className="flex items-center gap-2" data-testid="tab-tasks">
+                    <FolderOpen className="h-4 w-4" />
+                    งาน
+                  </TabsTrigger>
+                  <TabsTrigger value="groups" className="flex items-center gap-2" data-testid="tab-groups">
+                    <Settings className="h-4 w-4" />
+                    จัดการกลุ่ม
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+              
+              <TabsContent value="tasks" className="mt-0 p-6">
+                {tasksLoading || groupsLoading ? (
+                  <div className="flex items-center justify-center h-64">
+                    <div className="text-muted-foreground">กำลังโหลด...</div>
+                  </div>
+                ) : (
+                  <TaskList
+                    tasks={filteredTasks}
+                    groups={groups}
+                    selectedGroupId={selectedGroupId}
+                    onToggleComplete={handleToggleComplete}
+                    onDelete={handleDeleteTask}
+                    onAddTask={handleAddTask}
+                  />
+                )}
+              </TabsContent>
+              
+              <TabsContent value="groups" className="mt-0 p-6">
+                {groupsLoading ? (
+                  <div className="flex items-center justify-center h-64">
+                    <div className="text-muted-foreground">กำลังโหลด...</div>
+                  </div>
+                ) : (
+                  <GroupManager
+                    groups={groups}
+                  />
+                )}
+              </TabsContent>
+            </Tabs>
           </main>
         </div>
       </div>

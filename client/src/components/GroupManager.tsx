@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Plus, Folder, Edit3, Trash2, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,13 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { type Group, type InsertGroup } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
-interface GroupManagerProps {
-  groups: Group[];
-  onCreateGroup: (group: InsertGroup) => void;
-  onUpdateGroup: (id: string, updates: Partial<InsertGroup>) => void;
-  onDeleteGroup: (id: string) => void;
-}
 
 const colorOptions = [
   { value: "blue", label: "น้ำเงิน", className: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
@@ -27,9 +23,38 @@ const colorOptions = [
   { value: "gray", label: "เทา", className: "bg-gray-500/20 text-gray-400 border-gray-500/30" },
 ];
 
-export default function GroupManager({ groups, onCreateGroup, onUpdateGroup, onDeleteGroup }: GroupManagerProps) {
+export default function GroupManager({ groups }: { groups: Group[] }) {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingGroup, setEditingGroup] = useState<Group | null>(null);
+
+  // Group mutations
+  const createGroupMutation = useMutation({
+    mutationFn: (data: InsertGroup) => {
+      console.log("Creating group:", data);
+      return apiRequest("POST", "/api/groups", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+      setShowCreateForm(false);
+    },
+  });
+
+  const updateGroupMutation = useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: Partial<InsertGroup> }) =>
+      apiRequest("PATCH", `/api/groups/${id}`, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+      setEditingGroup(null);
+    },
+  });
+
+  const deleteGroupMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/groups/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    },
+  });
 
   return (
     <div className="space-y-6" data-testid="container-group-manager">
@@ -54,10 +79,10 @@ export default function GroupManager({ groups, onCreateGroup, onUpdateGroup, onD
             </DialogHeader>
             <GroupForm
               onSubmit={(group) => {
-                onCreateGroup(group);
-                setShowCreateForm(false);
+                createGroupMutation.mutate(group);
               }}
               onCancel={() => setShowCreateForm(false)}
+              isLoading={createGroupMutation.isPending}
             />
           </DialogContent>
         </Dialog>
@@ -92,7 +117,7 @@ export default function GroupManager({ groups, onCreateGroup, onUpdateGroup, onD
               key={group.id}
               group={group}
               onEdit={() => setEditingGroup(group)}
-              onDelete={() => onDeleteGroup(group.id)}
+              onDelete={() => deleteGroupMutation.mutate(group.id)}
             />
           ))
         )}
@@ -112,11 +137,11 @@ export default function GroupManager({ groups, onCreateGroup, onUpdateGroup, onD
                 color: editingGroup.color,
               }}
               onSubmit={(updates) => {
-                onUpdateGroup(editingGroup.id, updates);
-                setEditingGroup(null);
+                updateGroupMutation.mutate({ id: editingGroup.id, updates });
               }}
               onCancel={() => setEditingGroup(null)}
               isEditing
+              isLoading={updateGroupMutation.isPending}
             />
           )}
         </DialogContent>
@@ -198,9 +223,10 @@ interface GroupFormProps {
   onSubmit: (group: InsertGroup) => void;
   onCancel: () => void;
   isEditing?: boolean;
+  isLoading?: boolean;
 }
 
-function GroupForm({ initialData, onSubmit, onCancel, isEditing = false }: GroupFormProps) {
+function GroupForm({ initialData, onSubmit, onCancel, isEditing = false, isLoading = false }: GroupFormProps) {
   const [name, setName] = useState(initialData?.name || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [color, setColor] = useState(initialData?.color || "blue");
@@ -292,10 +318,10 @@ function GroupForm({ initialData, onSubmit, onCancel, isEditing = false }: Group
           type="submit"
           className="bg-primary hover-elevate"
           data-testid="button-submit-group"
-          disabled={!name.trim()}
+          disabled={!name.trim() || isLoading}
         >
           <Plus className="h-4 w-4 mr-2" />
-          {isEditing ? "บันทึกการแก้ไข" : "สร้างกลุ่ม"}
+          {isLoading ? "กำลังสร้าง..." : (isEditing ? "บันทึกการแก้ไข" : "สร้างกลุ่ม")}
         </Button>
       </div>
     </form>

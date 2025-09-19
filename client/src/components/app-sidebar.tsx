@@ -1,4 +1,4 @@
-import { CheckSquare2, Plus, BarChart3, Settings, Calendar } from "lucide-react";
+import { CheckSquare2, Plus, BarChart3, Settings, Calendar, Folder, Palette } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -11,6 +11,8 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
+import { type Group, type Task } from "@shared/schema";
+import { cn } from "@/lib/utils";
 
 interface AppSidebarProps {
   taskCounts?: {
@@ -18,6 +20,10 @@ interface AppSidebarProps {
     active: number;
     completed: number;
   };
+  groups?: Group[];
+  groupTaskCounts?: Record<string, number>;
+  selectedGroupId?: string | null;
+  onGroupSelect?: (groupId: string | null) => void;
 }
 
 const menuItems = [
@@ -48,7 +54,16 @@ const menuItems = [
   },
 ];
 
-export function AppSidebar({ taskCounts }: AppSidebarProps) {
+const colorOptions = [
+  { value: "blue", className: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
+  { value: "green", className: "bg-green-500/20 text-green-400 border-green-500/30" },
+  { value: "purple", className: "bg-purple-500/20 text-purple-400 border-purple-500/30" },
+  { value: "red", className: "bg-red-500/20 text-red-400 border-red-500/30" },
+  { value: "yellow", className: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30" },
+  { value: "gray", className: "bg-gray-500/20 text-gray-400 border-gray-500/30" },
+];
+
+export function AppSidebar({ taskCounts, groups = [], groupTaskCounts = {}, selectedGroupId, onGroupSelect }: AppSidebarProps) {
   return (
     <Sidebar className="glass-sidebar">
       <SidebarHeader className="p-6">
@@ -134,6 +149,68 @@ export function AppSidebar({ taskCounts }: AppSidebarProps) {
                   </div>
                 </div>
               </div>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {/* Groups Section */}
+        {groups.length > 0 && (
+          <SidebarGroup className="mt-6">
+            <SidebarGroupLabel className="text-muted-foreground text-xs font-medium mb-2">
+              กลุ่มงาน
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton 
+                    className={cn("hover-elevate rounded-xl", selectedGroupId === null && "bg-accent/50")}
+                    onClick={() => onGroupSelect?.(null)}
+                    data-testid="link-all-groups"
+                  >
+                    <div className="flex items-center gap-3 w-full">
+                      <Folder className="w-4 h-4" />
+                      <span className="font-medium flex-1 truncate text-left">
+                        งานทั้งหมด
+                      </span>
+                      <Badge 
+                        variant="secondary" 
+                        className="bg-primary/20 text-primary text-xs"
+                        data-testid="badge-all-tasks"
+                      >
+                        {taskCounts?.total || 0}
+                      </Badge>
+                    </div>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                {groups.map((group) => {
+                  const colorOption = colorOptions.find(c => c.value === group.color);
+                  const isSelected = selectedGroupId === group.id;
+                  
+                  return (
+                    <SidebarMenuItem key={group.id}>
+                      <SidebarMenuButton 
+                        className={cn("hover-elevate rounded-xl group", isSelected && "bg-accent/50")}
+                        onClick={() => onGroupSelect?.(group.id)}
+                        data-testid={`link-group-${group.id}`}
+                      >
+                        <div className="flex items-center gap-3 w-full">
+                          <div className={cn("w-3 h-3 rounded-full", colorOption?.className)} />
+                          <span className="font-medium flex-1 truncate text-left">
+                            {group.name}
+                          </span>
+                          <Badge 
+                            variant="secondary" 
+                            className={cn("text-xs", colorOption?.className)}
+                            data-testid={`badge-group-tasks-${group.id}`}
+                          >
+                            {groupTaskCounts[group.id] || 0}
+                          </Badge>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
