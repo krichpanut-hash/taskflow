@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { type Group, type Task } from "@shared/schema";
 import { cn } from "@/lib/utils";
+import { useLocation } from "wouter";
 
 interface AppSidebarProps {
   taskCounts?: {
@@ -31,6 +32,12 @@ const menuItems = [
     title: "Calendar",
     icon: Calendar,
     url: "/",
+  },
+  {
+    title: "Add Event",
+    icon: Plus,
+    url: "/calendar/add-event",
+    indent: true,
   },
   {
     title: "All Tasks",
@@ -64,6 +71,8 @@ const colorOptions = [
 ];
 
 export function AppSidebar({ taskCounts, groups = [], groupTaskCounts = {}, selectedGroupId, onGroupSelect }: AppSidebarProps) {
+  const [location] = useLocation();
+
   return (
     <Sidebar className="glass-sidebar">
       <SidebarHeader className="p-6">
@@ -89,7 +98,11 @@ export function AppSidebar({ taskCounts, groups = [], groupTaskCounts = {}, sele
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
                     asChild
-                    className="hover-elevate rounded-xl"
+                    isActive={location === item.url}
+                    className={cn(
+                      "hover-elevate rounded-xl",
+                      item.indent && "ml-6 w-[calc(100%-1.5rem)] text-muted-foreground"
+                    )}
                     data-testid={`link-${item.title.toLowerCase().replace(' ', '-')}`}
                   >
                     <a href={item.url} className="flex items-center gap-3">

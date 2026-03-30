@@ -6,12 +6,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/Home";
 import Calendar from "@/pages/Calendar";
 import AddTask from "@/pages/AddTask";
+import AddEvent from "@/pages/AddEvent";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Calendar} />
+      <Route path="/calendar/add-event" component={AddEvent} />
       <Route path="/tasks" component={Home} />
       <Route path="/add" component={AddTask} />
       {/* Fallback to 404 */}
